@@ -10,3 +10,10 @@ id = "8448f683f1de4fb08464c5ad0f812d05"
 
 [secrets]
 required = [ "DISCORD_PUBLIC_KEY", "STAFF_PASSWORD", "SITE_URL" ]
+
+
+[assets]
+directory = "./docs"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
