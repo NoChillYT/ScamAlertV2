@@ -1,335 +1,135 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Dashboard — Scam Alert V2</title>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .pill {
-      display: inline-block; font-size: 0.78rem; font-weight: 700;
-      padding: 2px 10px; border-radius: 999px; text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .pill-active { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
-    .pill-disabled { background: rgba(148, 163, 184, 0.18); color: var(--muted); }
-    .pill-expired { background: rgba(0, 0, 0, 0.4); color: var(--muted); }
-    .row-disabled td { opacity: 0.55; }
-    .filter-bar {
-      display: flex; gap: 12px; align-items: center;
-      margin: 0 0 12px; flex-wrap: wrap;
-    }
-    .filter-bar input[type="search"] { flex: 1; min-width: 220px; margin: 0; max-width: none; }
-    .filter-bar label { font-size: 0.88rem; color: var(--muted); display: flex; align-items: center; gap: 7px; cursor: pointer; }
-    .empty-row td { color: var(--muted); text-align: center; padding: 26px 16px; }
-    .mono { font-family: monospace; font-size: 0.86rem; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Portal | Scam Alert V2</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">🛡️ Scam Alert <span>V2 Staff</span></a>
-      <nav class="nav-links">
-        <a href="index.html">← Back to Main Site</a>
-        <button id="logoutBtn" class="btn btn-secondary btn-sm hidden">Lock / Logout</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="section">
-    <div class="container">
-      <!-- LOGIN GATE -->
-      <div id="loginBox" class="card login-card">
-        <h2>🔒 Staff Moderation Portal</h2>
-        <p class="subtitle-sm">Enter your Cloudflare <code>STAFF_PASSWORD</code> to manage scam reports and Pro licenses.</p>
-        <form id="staffLoginForm">
-          <input type="password" id="staffPasswordInput" class="search-box" placeholder="Enter Staff Password..." required />
-          <button type="submit" class="btn btn-primary full-btn">Unlock Dashboard</button>
-        </form>
-        <p id="loginError" class="error-text"></p>
-      </div>
-
-      <!-- AUTHENTICATED DASHBOARD -->
-      <div id="dashboardBox" class="hidden">
-        <div class="grid stats-grid">
-          <div class="card">
-  <h3>⚙️ Bot Actions</h3>
-  <p class="subtitle-sm">
-    Push the slash command definitions to Discord. Guild syncs apply instantly;
-    global syncs can take up to an hour to propagate.
-  </p>
-  <div class="inline-form">
-    <input type="text" id="guildIdInput" class="search-box no-margin"
-           placeholder="Optional guild ID (instant sync)" />
-    <button id="syncCommandsBtn" class="btn btn-primary">Sync Commands</button>
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">🛡️ Scam Alert <span>STAFF</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Public Site</a>
+      <a href="staff-check.html">Staff Directory</a>
+      <button class="btn btn-secondary btn-sm hidden" id="logoutBtn">Log Out</button>
+    </nav>
   </div>
-  <p id="syncStatus" class="status-text"></p>
-</div>
+</header>
 
-          <div class="card">
-            <h3>Total Reports</h3>
-            <p class="stat-num" id="statTotal">0</p>
-          </div>
-          <div class="card">
-            <h3>Verified Scams</h3>
-            <p class="stat-num" id="statVerified">0</p>
-          </div>
-          <div class="card">
-            <h3>Total Lookups</h3>
-            <p class="stat-num" id="statChecks">0</p>
-          </div>
-          <div class="card">
-            <h3>Active Memberships</h3>
-            <p class="stat-num" id="statMemberships">0</p>
-          </div>
-        </div>
+<main class="section">
+  <div class="container">
+    <section class="card login-card" id="loginBox">
+      <span class="eyebrow">RESTRICTED ACCESS</span>
+      <h2>Staff Authentication</h2>
+      <p class="section-desc">Sign in with the staff portal password.</p>
+      <form id="staffLoginForm">
+        <input class="search-box" id="staffPasswordInput" type="password" placeholder="Staff password" required autocomplete="current-password">
+        <button class="btn btn-primary full-btn" type="submit">Unlock Portal</button>
+      </form>
+      <p class="error-text" id="loginError"></p>
+    </section>
 
-        <div class="card license-box">
-          <h3>💎 Generate / Activate Pro License Key</h3>
-          <form id="licenseForm" class="inline-form">
-            <input type="text" id="newLicenseKey" class="search-box no-margin" placeholder="e.g. SAV2-PRO-2026" required />
-            <button type="submit" class="btn btn-primary">Activate Key</button>
-          </form>
-          <p id="licenseStatus" class="status-text"></p>
-        </div>
-
-        <!-- MEMBERSHIPS -->
-        <div class="table-header-bar">
-          <h3>👥 Memberships</h3>
-          <button id="refreshMembershipsBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
-        </div>
-
-        <div class="filter-bar">
-          <input type="search" id="membershipSearch" class="search-box" placeholder="Filter by member, ID, or tier..." />
-          <label>
-            <input type="checkbox" id="showDisabledToggle" />
-            Show disabled
-          </label>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Member</th>
-                <th>Tier</th>
-                <th>Status</th>
-                <th>Activated</th>
-                <th>Expires</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="membershipsBody">
-              <tr class="empty-row"><td colspan="6">Loading memberships...</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p id="membershipStatus" class="status-text"></p>
-
-        <div class="table-header-bar">
-          <h3>🚨 Scam Reports Queue</h3>
-          <button id="refreshReportsBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Target</th>
-                <th>Category</th>
-                <th>Reason</th>
-                <th>Reporter</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="staffReportsBody">
-              <tr><td colspan="6">Loading reports...</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <section id="dashboardBox" class="hidden">
+      <div class="section-heading">
+        <span class="eyebrow">CONTROL CENTER</span>
+        <h1>Staff Dashboard</h1>
+        <p>Manage reports, directory entries, licenses, and official announcements.</p>
       </div>
-    </div>
-  </main>
 
-  <script src="config.js"></script>
-  <script src="staff.js"></script>
+      <div class="grid stats-grid">
+        <article class="card"><span class="muted">Total Reports</span><div class="stat-num" id="statTotal">0</div></article>
+        <article class="card"><span class="muted">Verified Scams</span><div class="stat-num" id="statVerified">0</div></article>
+        <article class="card"><span class="muted">Database Checks</span><div class="stat-num" id="statChecks">0</div></article>
+        <article class="card"><span class="muted">Directory Members</span><div class="stat-num" id="statStaff">0</div></article>
+      </div>
 
-  <!-- Memberships: self-contained, no changes needed in staff.js -->
-  <script>
-  (function () {
-    const API = "/api/staff/memberships";
+      <section class="card dashboard-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">MODERATION</span><h2>Scam Reports</h2></div>
+          <button class="btn btn-secondary btn-sm" id="refreshReportsBtn">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Target</th><th>Category</th><th>Reason</th><th>Reporter</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="staffReportsBody"><tr><td colspan="6">Sign in to load reports.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="status-text" id="reportStatus"></p>
+      </section>
 
-    const bodyEl = document.getElementById("membershipsBody");
-    const statEl = document.getElementById("statMemberships");
-    const statusEl = document.getElementById("membershipStatus");
-    const searchEl = document.getElementById("membershipSearch");
-    const showDisabledEl = document.getElementById("showDisabledToggle");
-    const refreshBtn = document.getElementById("refreshMembershipsBtn");
-    const dashboardBox = document.getElementById("dashboardBox");
-    const passwordInput = document.getElementById("staffPasswordInput");
+      <section class="card dashboard-panel">
+        <span class="eyebrow">OFFICIAL TEAM</span>
+        <h2>Staff Directory Manager</h2>
+        <p class="muted">Add or remove official staff entries shown on the public directory and returned by `/staff-check`.</p>
+        <form id="staffForm" class="form-grid">
+          <label>Discord User ID<input id="staffUserId" placeholder="17–20 digit Discord ID" required></label>
+          <label>Discord Username<input id="staffUsername" placeholder="Username" required></label>
+          <label>Staff Role<input id="staffRole" placeholder="Owner, Admin, Developer, Tester..." required></label>
+          <label class="wide">Description<input id="staffDescription" placeholder="Optional staff description"></label>
+          <div class="wide"><button class="btn btn-primary" type="submit">Add / Update Staff Member</button></div>
+        </form>
+        <p class="status-text" id="directoryStatus"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Discord ID</th><th>Role</th><th>Description</th><th>Action</th></tr></thead>
+            <tbody id="directoryBody"><tr><td colspan="5">Loading directory...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
 
-    let memberships = [];
-    let loaded = false;
+      <section class="card dashboard-panel">
+        <span class="eyebrow">LICENSE MANAGEMENT</span>
+        <h2>Create Premium License</h2>
+        <p class="muted">Create a license code that can be redeemed using the bot's Premium activation command.</p>
+        <form id="licenseForm" class="form-grid">
+          <label>License Tier
+            <select id="licenseTier">
+              <option value="1-day">1 Day</option>
+              <option value="7-day">7 Days</option>
+              <option value="30-day" selected>30 Days</option>
+              <option value="90-day">90 Days</option>
+              <option value="lifetime">Lifetime</option>
+            </select>
+          </label>
+          <label>Maximum Uses<input id="licenseUses" type="number" min="1" max="1000" value="1" required></label>
+          <div class="wide"><button class="btn btn-primary" type="submit">Generate License</button></div>
+        </form>
+        <div class="result-code hidden" id="licenseResult"></div>
+        <p class="status-text" id="licenseStatus"></p>
+      </section>
 
-    function getToken() {
-      return (
-        window.STAFF_TOKEN ||
-        sessionStorage.getItem("staffToken") ||
-        sessionStorage.getItem("staffPassword") ||
-        localStorage.getItem("staffToken") ||
-        localStorage.getItem("staffPassword") ||
-        (passwordInput ? passwordInput.value : "") ||
-        ""
-      );
-    }
+      <section class="card dashboard-panel">
+        <span class="eyebrow">GLOBAL COMMUNICATIONS</span>
+        <h2>Announcement Builder</h2>
+        <p class="muted">This sends a red Scam Alert V2 embed to every server that has configured an announcement channel.</p>
+        <form id="announcementForm">
+          <label>Announcement Title<input id="announcementTitle" maxlength="256" placeholder="Important Scam Alert V2 Update" required></label>
+          <label>Message<textarea id="announcementMessage" rows="6" maxlength="3500" placeholder="Write your announcement..." required></textarea></label>
+          <label>Optional Footer<input id="announcementFooter" maxlength="1000" placeholder="Optional additional information"></label>
+          <div class="preview-box">
+            <div class="preview-label">LIVE EMBED PREVIEW</div>
+            <div class="preview-embed">
+              <div class="preview-title" id="previewTitle">Announcement Title</div>
+              <div class="preview-message" id="previewMessage">Your announcement will appear here.</div>
+              <div class="preview-footer" id="previewFooter">Scam Alert V2 • Stay Safe, Stay Alert!</div>
+            </div>
+          </div>
+          <div class="hero-actions left-actions">
+            <button class="btn btn-secondary" type="button" id="previewResetBtn">Reset Preview</button>
+            <button class="btn btn-primary" type="submit" id="sendAnnouncementBtn">Broadcast to Configured Servers</button>
+          </div>
+        </form>
+        <p class="status-text" id="announcementStatus"></p>
+      </section>
+    </section>
+  </div>
+</main>
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function setStatus(text, isError) {
-      statusEl.textContent = text || "";
-      statusEl.className = isError ? "error-text" : "status-text";
-    }
-
-    function fmtDate(v) {
-      if (!v) return "—";
-      const d = new Date(v);
-      return isNaN(d) ? esc(v) : d.toISOString().slice(0, 10);
-    }
-
-    function isExpired(m) {
-      return m.expiresAt ? new Date(m.expiresAt).getTime() < Date.now() : false;
-    }
-
-    function statusOf(m) {
-      if (isExpired(m)) return { label: "Expired", cls: "pill-expired" };
-      return m.enabled
-        ? { label: "Active", cls: "pill-active" }
-        : { label: "Disabled", cls: "pill-disabled" };
-    }
-
-    function visible() {
-      const q = (searchEl.value || "").trim().toLowerCase();
-      const showDisabled = showDisabledEl.checked;
-      return memberships.filter((m) => {
-        if (!showDisabled && !m.enabled) return false;
-        if (!q) return true;
-        return [m.discordId, m.username, m.name, m.tier, m.id]
-          .filter(Boolean)
-          .some((f) => String(f).toLowerCase().includes(q));
-      });
-    }
-
-    function render() {
-      const rows = visible();
-      const activeCount = memberships.filter((m) => m.enabled && !isExpired(m)).length;
-      statEl.textContent = String(activeCount);
-
-      if (!rows.length) {
-        bodyEl.innerHTML =
-          '<tr class="empty-row"><td colspan="6">' +
-          (memberships.length
-            ? "No memberships match this filter."
-            : "No memberships yet.") +
-          "</td></tr>";
-        return;
-      }
-
-      bodyEl.innerHTML = rows.map((m) => {
-        const st = statusOf(m);
-        const label = esc(m.username || m.name || m.discordId || m.id || "unknown");
-        const sub = m.discordId && m.username ? '<br><span class="mono">' + esc(m.discordId) + "</span>" : "";
-        const next = m.enabled ? "Disable" : "Enable";
-        const btnClass = m.enabled ? "btn btn-danger btn-sm" : "btn btn-success btn-sm";
-        return (
-          '<tr class="' + (m.enabled ? "" : "row-disabled") + '">' +
-            "<td>" + label + sub + "</td>" +
-            "<td>" + esc(m.tier || "—") + "</td>" +
-            '<td><span class="pill ' + st.cls + '">' + st.label + "</span></td>" +
-            "<td>" + fmtDate(m.activatedAt) + "</td>" +
-            "<td>" + fmtDate(m.expiresAt) + "</td>" +
-            '<td><button class="' + btnClass + '" data-id="' + esc(m.id) +
-              '" data-enabled="' + (m.enabled ? "1" : "0") + '">' + next + "</button></td>" +
-          "</tr>"
-        );
-      }).join("");
-
-      bodyEl.querySelectorAll("button[data-id]").forEach((btn) => {
-        btn.addEventListener("click", () => toggle(btn));
-      });
-    }
-
-    async function toggle(btn) {
-      const id = btn.dataset.id;
-      const nextEnabled = btn.dataset.enabled !== "1";
-      btn.disabled = true;
-      btn.textContent = "…";
-      try {
-        const res = await fetch(API + "/" + encodeURIComponent(id), {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + getToken(),
-          },
-          body: JSON.stringify({ enabled: nextEnabled }),
-        });
-        if (res.status === 401) throw new Error("Session expired — log in again.");
-        if (!res.ok) throw new Error("Update failed (" + res.status + ")");
-
-        const m = memberships.find((x) => String(x.id) === String(id));
-        if (m) m.enabled = nextEnabled;
-        setStatus(
-          (nextEnabled ? "Enabled " : "Disabled ") +
-            (m ? m.username || m.discordId || m.id : id) + ".",
-          false
-        );
-        render();
-      } catch (err) {
-        setStatus(err.message, true);
-        btn.disabled = false;
-        btn.textContent = nextEnabled ? "Enable" : "Disable";
-      }
-    }
-
-    async function load() {
-      setStatus("");
-      try {
-        const res = await fetch(API, {
-          headers: { Authorization: "Bearer " + getToken() },
-        });
-        if (res.status === 401) throw new Error("Session expired — log in again.");
-        if (res.status === 404) {
-          memberships = [];
-          bodyEl.innerHTML =
-            '<tr class="empty-row"><td colspan="6">Membership endpoint not available yet.</td></tr>';
-          statEl.textContent = "0";
-          return;
-        }
-        if (!res.ok) throw new Error("Could not load memberships (" + res.status + ")");
-        const data = await res.json();
-        memberships = Array.isArray(data) ? data : data.memberships || [];
-        loaded = true;
-        render();
-      } catch (err) {
-        setStatus(err.message, true);
-        bodyEl.innerHTML =
-          '<tr class="empty-row"><td colspan="6">Failed to load memberships.</td></tr>';
-      }
-    }
-
-    searchEl.addEventListener("input", render);
-    showDisabledEl.addEventListener("change", render);
-    refreshBtn.addEventListener("click", load);
-
-    // Load as soon as staff.js reveals the dashboard — no edits to staff.js needed.
-    new MutationObserver(() => {
-      if (!dashboardBox.classList.contains("hidden") && !loaded) load();
-    }).observe(dashboardBox, { attributes: true, attributeFilter: ["class"] });
-
-    if (!dashboardBox.classList.contains("hidden")) load();
-  })();
-  </script>
+<footer class="footer"><div class="container">© 2026 Scam Alert V2 Staff Portal</div></footer>
+<script src="config.js"></script>
+<script src="staff.js"></script>
 </body>
 </html>
