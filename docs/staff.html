@@ -53,6 +53,20 @@
       <div id="dashboardBox" class="hidden">
         <div class="grid stats-grid">
           <div class="card">
+  <h3>⚙️ Bot Actions</h3>
+  <p class="subtitle-sm">
+    Push the slash command definitions to Discord. Guild syncs apply instantly;
+    global syncs can take up to an hour to propagate.
+  </p>
+  <div class="inline-form">
+    <input type="text" id="guildIdInput" class="search-box no-margin"
+           placeholder="Optional guild ID (instant sync)" />
+    <button id="syncCommandsBtn" class="btn btn-primary">Sync Commands</button>
+  </div>
+  <p id="syncStatus" class="status-text"></p>
+</div>
+
+          <div class="card">
             <h3>Total Reports</h3>
             <p class="stat-num" id="statTotal">0</p>
           </div>
