@@ -1,200 +1,218 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scam Alert V2 — Discord Anti-Scam Protection</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120a0b">
+  <meta name="description" content="Scam Alert V2 protects Discord communities from phishing, impersonation, fake Nitro giveaways, and malicious links.">
+  <title>Scam Alert V2 | Discord Protection</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#home" class="brand">🛡️ Scam Alert <span>V2</span></a>
-      <nav class="nav-links" id="navLinks">
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#commands">Commands</a>
-        <a href="#premium">Premium</a>
-        <a href="#changelog">Change Log</a>
-        <a href="#legal">Terms &amp; Privacy</a>
-        <a href="#support">Support</a>
-        <a href="staff.html" class="staff-link">🔒 Staff</a>
-      </nav>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
-    </div>
-  </header>
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">🛡️ Scam Alert <span>V2</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#commands">Commands</a>
+      <a href="staff-check.html">Staff Directory</a>
+      <a href="#premium">Premium</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">Support</a>
+      <a class="staff-link" href="staff.html">Staff Portal</a>
+    </nav>
+  </div>
+</header>
 
-  <main>
-    <section id="home" class="hero">
-      <div class="container">
-        <div class="badge">🌟 Next-Gen Edge Security • Powered by Cloudflare</div>
-        <h1>Stay Safe, Stay Alert!</h1>
-        <p class="subtitle">
-          Protect your Discord community from phishing links, fake Nitro giveaways, and crypto drainers with real-time edge lookups and staff-verified scam alerts.
-        </p>
-        <div class="hero-actions">
-          <a href="#" id="inviteBotBtn" target="_blank" rel="noopener" class="btn btn-primary">➕ Invite Scam Alert V2</a>
-          <a href="#commands" class="btn btn-secondary">Explore Commands</a>
-          <a href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener" class="btn btn-secondary">Join Support Server</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section">
-      <div class="container">
-        <h2>What We Offer</h2>
-        <div class="grid">
-          <div class="card">
-            <div class="icon">🚨</div>
-            <h3>Verified Scam Alerts</h3>
-            <p>Submit reports with category tags and let verified moderators review and approve threats.</p>
-          </div>
-          <div class="card">
-            <div class="icon">🔍</div>
-            <h3>Heuristic Link Scanner</h3>
-            <p>Detect lookalike domains (like <code>dlscord</code>) and suspicious redirects instantly via <code>/scan-link</code>.</p>
-          </div>
-          <div class="card">
-            <div class="icon">💡</div>
-            <h3>Expert Safety Tips</h3>
-            <p>Equip members with actionable anti-phishing guides using <code>/tips</code>.</p>
-          </div>
-          <div class="card">
-            <div class="icon">⚡</div>
-            <h3>24/7 Edge Uptime</h3>
-            <p>Runs globally on Cloudflare Workers &amp; KV with zero cold-start downtime.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="commands" class="section section-alt">
-      <div class="container">
-        <h2>Slash Commands (11 Commands)</h2>
-        <p class="section-desc">Search commands below to see usage and permissions.</p>
-        <input type="text" id="commandSearch" class="search-box" placeholder="Search commands (e.g. report, scan-link, approve, premium)..." />
-        <div class="table-wrap">
-          <table id="commandsTable">
-            <thead>
-              <tr>
-                <th>Command</th>
-                <th>Access</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><code>/report</code></td><td>Everyone</td><td>Submit a scam URL, User ID, or wallet with category &amp; evidence.</td></tr>
-              <tr><td><code>/check</code></td><td>Everyone</td><td>Check if a link, domain, or User ID is flagged in our database.</td></tr>
-              <tr><td><code>/scan-link</code></td><td>Everyone</td><td>Run heuristic checks on a URL for lookalike domains &amp; phishing tricks.</td></tr>
-              <tr><td><code>/stats</code></td><td>Everyone</td><td>View live total reports, verified scams, and lookup counts.</td></tr>
-              <tr><td><code>/tips</code></td><td>Everyone</td><td>Display essential Discord account security best practices.</td></tr>
-              <tr><td><code>/premium</code></td><td>Everyone</td><td>View Scam Alert V2 Pro perks and upgrade links.</td></tr>
-              <tr><td><code>/verify-premium</code></td><td>Admins</td><td>Activate a Pro license key in your Discord server.</td></tr>
-              <tr><td><code>/resources</code></td><td>Everyone</td><td>Get website, staff portal, support server, and contact links.</td></tr>
-              <tr><td><code>/help</code></td><td>Everyone</td><td>List all available commands in Discord.</td></tr>
-              <tr><td><code>/approve</code></td><td>Staff Only</td><td>Verify a pending scam report using your staff password.</td></tr>
-              <tr><td><code>/remove</code></td><td>Staff Only</td><td>Delete a false positive or entry from the KV database.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="premium" class="section">
-      <div class="container">
-        <h2>Scam Alert V2 Pro &amp; Donations</h2>
-        <p class="section-desc">Support server infrastructure and unlock Pro protection features for your community.</p>
-        <div class="grid two-col">
-          <div class="card">
-            <div class="badge">Free Forever</div>
-            <h3>Community Guardian</h3>
-            <p class="price">$0 <span>/ month</span></p>
-            <ul class="perk-list">
-              <li>✅ Unlimited <code>/check</code> &amp; <code>/scan-link</code> lookups</li>
-              <li>✅ Community <code>/report</code> submissions</li>
-              <li>✅ Account safety tips &amp; live stats</li>
-            </ul>
-            <a href="#commands" class="btn btn-secondary full-btn">Included by Default</a>
-          </div>
-          <div class="card card-highlight">
-            <div class="badge">Pro Tier</div>
-            <h3>Scam Alert V2 Pro</h3>
-            <p class="price">$4.99 <span>/ month or Lifetime</span></p>
-            <ul class="perk-list">
-              <li>⭐ Priority real-time scam alert broadcasts</li>
-              <li>⭐ Custom staff webhook alert notifications</li>
-              <li>⭐ Pro license key activation via <code>/verify-premium</code></li>
-              <li>⭐ Supporter role in official Discord server</li>
-            </ul>
-            <div class="pay-buttons">
-              <a href="https://ko-fi.com/" id="kofiPayBtn" target="_blank" rel="noopener" class="btn btn-primary full-btn">💳 Upgrade via Ko-fi / Stripe</a>
-              <a href="https://www.paypal.com/" id="paypalPayBtn" target="_blank" rel="noopener" class="btn btn-secondary full-btn">🅿️ Pay with PayPal</a>
-            </div>
-            <p class="tiny-note">After checkout, open a ticket in our <a href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">Discord Server</a> to receive your instant <code>SAV2-PRO</code> key.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="changelog" class="section section-alt">
-      <div class="container">
-        <h2>Change Log</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <span class="version-tag">v2.1.0 — Current</span>
-            <h3>Staff Portal, Heuristic Scanner &amp; Pro Licensing</h3>
-            <p>Added password-protected <code>/staff</code> moderation panel, 11 slash commands, URL heuristic scanning, GitHub Actions auto-deploy, and Pro license verification.</p>
-          </div>
-          <div class="timeline-item">
-            <span class="version-tag">v1.0.0 — Legacy</span>
-            <h3>Original Scam Alert</h3>
-            <p>Launched community scam reporting and safety education.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="legal" class="section">
-      <div class="container">
-        <h2>Terms of Service &amp; Privacy Policy</h2>
-        <div class="grid two-col">
-          <div class="card">
-            <h3>Terms of Service</h3>
-            <p>Users agree not to submit false or malicious reports. Abuse of <code>/report</code> or payment chargebacks will result in blacklisting and license revocation.</p>
-          </div>
-          <div class="card">
-            <h3>Privacy Policy</h3>
-            <p>We store submitted scam targets, report reasons, timestamps, and reporter usernames strictly for anti-scam moderation. Private messages are never accessed or stored.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="support" class="section section-alt">
-      <div class="container center-box">
-        <h2>Live Support &amp; Contact</h2>
-        <p>Need help setting up Scam Alert V2 or claiming a Pro key?</p>
-        <div class="contact-cards">
-          <div class="card">
-            <h3>🌐 Discord Support</h3>
-            <p><a href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">discord.gg/C6cX2a7DDK</a></p>
-          </div>
-          <div class="card">
-            <h3>📥 Official Email</h3>
-            <p><a href="mailto:official.scamalert.bot@gmail.com">official.scamalert.bot@gmail.com</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
+<main>
+  <section class="hero">
     <div class="container">
-      <p>© 2026 Scam Alert V2 • Hosted on GitHub Pages &amp; Cloudflare Workers</p>
+      <span class="badge">CLOUD-POWERED DISCORD SECURITY</span>
+      <h1>Stay Safe.<br><span class="red-text">Stay Alert.</span></h1>
+      <p class="subtitle">
+        Protect your Discord community against phishing links, fake giveaways,
+        impersonation, suspicious domains, and scam reports.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" id="inviteBotBtn" href="#">Add the Bot</a>
+        <a class="btn btn-secondary" href="#features">Explore Features</a>
+        <a class="btn btn-secondary" href="staff-check.html">Verify Staff</a>
+      </div>
+      <div class="hero-status">
+        <span class="status-dot"></span>
+        Scam Alert V2 security services
+        <span class="status-label">Cloudflare Worker</span>
+      </div>
     </div>
-  </footer>
+  </section>
 
-  <script src="config.js"></script>
-  <script src="script.js"></script>
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">PROTECTION TOOLKIT</span>
+        <h2>Security for your community</h2>
+        <p>Tools for members, moderators, and server administrators.</p>
+      </div>
+      <div class="grid">
+        <article class="card feature-card">
+          <div class="feature-icon">🔎</div>
+          <h3>Scam Database</h3>
+          <p>Search reported targets and view whether a report has been verified by staff.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">🧪</div>
+          <h3>Link Analysis</h3>
+          <p>Check URLs for suspicious patterns, lookalike domains, and unsafe redirects.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">🚨</div>
+          <h3>Global Announcements</h3>
+          <p>Receive official announcements in the channel configured by each participating server.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">🧑‍💻</div>
+          <h3>Staff Verification</h3>
+          <p>Search the public directory to check whether an account is listed as official staff.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">💎</div>
+          <h3>Premium Tools</h3>
+          <p>Unlock additional server security features with a valid Premium license.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">☁️</div>
+          <h3>Cloudflare Powered</h3>
+          <p>Worker-based API and KV storage power the service and its database.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="commands">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">BOT COMMANDS</span>
+        <h2>Explore the commands</h2>
+        <p>Search the command reference to find the right tool.</p>
+      </div>
+      <input class="search-box" id="commandSearch" placeholder="Search commands..." aria-label="Search commands">
+      <div class="table-wrap">
+        <table id="commandsTable">
+          <thead><tr><th>Command</th><th>Access</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>/report</code></td><td>Everyone</td><td>Submit a suspicious URL, user ID, or wallet address.</td></tr>
+            <tr><td><code>/check</code></td><td>Everyone</td><td>Search the scam database.</td></tr>
+            <tr><td><code>/scan-link</code></td><td>Everyone</td><td>Analyze a URL for suspicious patterns.</td></tr>
+            <tr><td><code>/stats</code></td><td>Everyone</td><td>View database statistics.</td></tr>
+            <tr><td><code>/tips</code></td><td>Everyone</td><td>Read scam prevention tips.</td></tr>
+            <tr><td><code>/premium</code></td><td>Everyone</td><td>View Premium information.</td></tr>
+            <tr><td><code>/verify-premium</code></td><td>Server Admin</td><td>Activate a Premium license for your server.</td></tr>
+            <tr><td><code>/resources</code></td><td>Everyone</td><td>View official project links.</td></tr>
+            <tr><td><code>/help</code></td><td>Everyone</td><td>View command help.</td></tr>
+            <tr><td><code>/approve</code></td><td>Authorized Staff</td><td>Approve a pending report.</td></tr>
+            <tr><td><code>/remove</code></td><td>Authorized Staff</td><td>Remove a database report.</td></tr>
+            <tr><td><code>/staff-check</code></td><td>Everyone</td><td>Look up an official staff member.</td></tr>
+            <tr><td><code>/set-announcements-channel</code></td><td>Server Admin</td><td>Choose where global announcements appear in your server.</td></tr>
+            <tr><td><code>/announcement-channel</code></td><td>Everyone</td><td>View this server's configured announcement channel.</td></tr>
+            <tr><td><code>/scammer add</code></td><td>Server Admin</td><td>Add a user to the scammer database.</td></tr>
+            <tr><td><code>/scammer remove</code></td><td>Server Admin</td><td>Remove a user from the scammer database.</td></tr>
+            <tr><td><code>/blacklist-user</code></td><td>Server Admin</td><td>Blacklist a Discord user.</td></tr>
+            <tr><td><code>/blacklist-server</code></td><td>Server Admin</td><td>Blacklist a Discord server.</td></tr>
+            <tr><td><code>/add-text-automod</code></td><td>Server Admin</td><td>Save a phrase in the server's automod list.</td></tr>
+            <tr><td><code>/remove-text-automod</code></td><td>Server Admin</td><td>Remove a phrase from the automod list.</td></tr>
+            <tr><td><code>/check-coins</code></td><td>Everyone</td><td>Check your coin balance.</td></tr>
+            <tr><td><code>/give-coins</code></td><td>Everyone</td><td>Transfer coins to another user.</td></tr>
+            <tr><td><code>/add-coins</code></td><td>Server Admin</td><td>Add coins to a user's balance.</td></tr>
+            <tr><td><code>/remove-coins</code></td><td>Server Admin</td><td>Remove coins from a user's balance.</td></tr>
+            <tr><td><code>/premium-scan-bulk</code></td><td>Premium</td><td>Analyze multiple URLs.</td></tr>
+            <tr><td><code>/premium-server-audit</code></td><td>Premium</td><td>Review basic server security settings.</td></tr>
+            <tr><td><code>/premium-threat-feed</code></td><td>Premium</td><td>View verified database threats.</td></tr>
+            <tr><td><code>/premium-analytics</code></td><td>Premium</td><td>View security analytics.</td></tr>
+            <tr><td><code>/premium-history</code></td><td>Premium</td><td>View recent report history.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="notice">
+        Command availability depends on the commands registered with Discord.
+        Some saved settings require additional event-processing infrastructure
+        before they can trigger automatic actions.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="premium">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">SCAM ALERT V2 PRO</span>
+        <h2>More visibility. More control.</h2>
+        <p>Premium access is activated with a valid license key.</p>
+      </div>
+      <div class="grid two-col">
+        <article class="card">
+          <span class="badge">Community</span>
+          <h3>Free Protection</h3>
+          <p class="price">$0</p>
+          <ul class="feature-list">
+            <li>Scam report submissions</li>
+            <li>Database lookups</li>
+            <li>Link heuristic scanning</li>
+            <li>Safety tips and statistics</li>
+            <li>Public staff verification</li>
+          </ul>
+        </article>
+        <article class="card card-highlight">
+          <span class="badge">Premium</span>
+          <h3>Scam Alert V2 Pro</h3>
+          <p class="price">License based</p>
+          <ul class="feature-list">
+            <li>Premium bulk scanning</li>
+            <li>Server audit tools</li>
+            <li>Threat feed access</li>
+            <li>Premium analytics and history</li>
+            <li>Additional configuration options</li>
+          </ul>
+          <a class="btn btn-primary full-btn" href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">Ask about Premium</a>
+        </article>
+      </div>
+      <p class="notice">Prices and payment availability are not processed by this website. Contact the official support server for current purchasing information.</p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">TRUST & TRANSPARENCY</span>
+        <h2>Check before you trust</h2>
+        <p>Scam Alert V2 staff will never ask you for your password, token, or recovery codes.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="staff-check.html">Open Staff Directory</a>
+        <a class="btn btn-secondary" href="privacy.html">Read Privacy Policy</a>
+        <a class="btn btn-secondary" href="terms.html">Read Terms</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="support">
+    <div class="container center">
+      <h2>Need assistance?</h2>
+      <p class="section-desc">Visit the official support server for setup help, questions, and Premium support.</p>
+      <a class="btn btn-primary" href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">Join Support Discord</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>© 2026 Scam Alert V2. All rights reserved.</span>
+    <span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="staff-check.html">Staff Directory</a></span>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
