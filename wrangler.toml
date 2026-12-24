@@ -2,7 +2,7 @@ name = "scam-alert-v2"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
 
-"kv_namespaces": [
+kv_namespaces: [
     {
       "binding": "KV",
       "id": "8448f683f1de4fb08464c5ad0f812d05",
