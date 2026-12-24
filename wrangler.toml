@@ -1,3 +1,4 @@
+
 name = "scam-alert-v2"
 main = "src/index.js"
 compatibility_date = "2026-12-24"
@@ -7,10 +8,6 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "SCAM_DB"
 id = "8448f683f1de4fb08464c5ad0f812d05"
-
-[secrets]
-required = [ "DISCORD_PUBLIC_KEY", "STAFF_PASSWORD", "SITE_URL" ]
-
 
 [assets]
 directory = "./docs"
