@@ -1,145 +1,349 @@
-const cfg = window.SCAM_ALERT_CONFIG || {};
-const API_BASE = (cfg.CLOUDFLARE_WORKER_URL || '').replace(/\/+$/, '');
 
-const loginBox = document.getElementById('loginBox');
-const dashboardBox = document.getElementById('dashboardBox');
-const loginForm = document.getElementById('staffLoginForm');
-const passwordInput = document.getElementById('staffPasswordInput');
-const loginError = document.getElementById('loginError');
-const logoutBtn = document.getElementById('logoutBtn');
+const CONFIG = window.SCAM_ALERT_CONFIG || {};
+const API = (CONFIG.CLOUDFLARE_WORKER_URL || "").replace(/\/+$/, "");
 
-function getStoredPassword() {
-  return sessionStorage.getItem('sav2_staff_pw') || '';
+const $ = (id) => document.getElementById(id);
+const loginBox = $("loginBox");
+const dashboardBox = $("dashboardBox");
+const loginForm = $("staffLoginForm");
+const passwordInput = $("staffPasswordInput");
+const loginError = $("loginError");
+
+let reports = [];
+let staffMembers = [];
+
+function token() {
+  return sessionStorage.getItem("sav2_staff_pw") || "";
 }
 
-async function apiCall(path, options = {}) {
-  const pw = getStoredPassword();
-  const res = await fetch(`${API_BASE}${path}`, {
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+async function api(path, options = {}) {
+  const result = await fetch(`${API}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${pw}`,
-      ...(options.headers || {}),
-    },
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token()}`,
+      ...(options.headers || {})
+    }
   });
-  return res;
+
+  const data = await result.json().catch(() => ({}));
+
+  if (!result.ok) {
+    throw new Error(data.error || `Request failed (${result.status})`);
+  }
+
+  return data;
 }
 
-async function loadDashboard() {
+function showLogin() {
+  loginBox.classList.remove("hidden");
+  dashboardBox.classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+}
+
+function showDashboard() {
+  loginBox.classList.add("hidden");
+  dashboardBox.classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  loadAll();
+}
+
+async function loadAll() {
+  await Promise.allSettled([
+    loadReports(),
+    loadDirectory()
+  ]);
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginError.textContent = "";
+
+  const password = passwordInput.value.trim();
+  if (!password) return;
+
+  sessionStorage.setItem("sav2_staff_pw", password);
+
   try {
-    const res = await apiCall('/api/staff/reports');
-    if (!res.ok) throw new Error('Session expired or invalid password');
-    const data = await res.json();
+    await api("/api/staff/verify", { method: "POST" });
+    passwordInput.value = "";
+    showDashboard();
+  } catch (error) {
+    sessionStorage.removeItem("sav2_staff_pw");
+    loginError.textContent = error.message;
+  }
+});
 
-    document.getElementById('statTotal').textContent = data.stats?.totalReports ?? data.reports.length;
-    document.getElementById('statVerified').textContent =
-      data.stats?.verifiedScams ?? data.reports.filter((r) => r.status === 'verified').length;
-    document.getElementById('statChecks').textContent = data.stats?.checksRun ?? 0;
+$("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("sav2_staff_pw");
+  showLogin();
+});
 
-    const tbody = document.getElementById('staffReportsBody');
-    if (!data.reports.length) {
-      tbody.innerHTML = '<tr><td colspan="6">No scam reports logged yet.</td></tr>';
+async function loadReports() {
+  const body = $("staffReportsBody");
+  body.innerHTML = `<tr><td colspan="6">Loading reports...</td></tr>`;
+
+  try {
+    const data = await api("/api/staff/reports");
+    reports = Array.isArray(data.reports) ? data.reports : [];
+
+    $("statTotal").textContent =
+      data.stats?.totalReports ?? reports.length;
+
+    $("statVerified").textContent =
+      data.stats?.verifiedScams ??
+      reports.filter((report) => report.status === "verified").length;
+
+    $("statChecks").textContent = data.stats?.checksRun ?? 0;
+
+    if (!reports.length) {
+      body.innerHTML = `<tr><td colspan="6">No reports found.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = data.reports
-      .map(
-        (r) => `
+    body.innerHTML = reports.map((report) => {
+      const target = escapeHTML(report.target);
+      const status = report.status === "verified" ? "Verified" : "Pending";
+
+      return `
+        <tr>
+          <td><code>${target}</code></td>
+          <td>${escapeHTML(report.category || "Other")}</td>
+          <td>${escapeHTML(report.reason || "No details")}</td>
+          <td>${escapeHTML(report.reporter || "Unknown")}</td>
+          <td><span class="pill ${status === "Verified" ? "pill-good" : "pill-warn"}">${status}</span></td>
+          <td class="action-cell">
+            ${status !== "Verified"
+              ? `<button class="btn btn-primary btn-sm" data-approve="${encodeURIComponent(report.target)}">Approve</button>`
+              : ""}
+            <button class="btn btn-danger btn-sm" data-delete="${encodeURIComponent(report.target)}">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    body.querySelectorAll("[data-approve]").forEach((button) => {
+      button.addEventListener("click", () => approveReport(decodeURIComponent(button.dataset.approve)));
+    });
+
+    body.querySelectorAll("[data-delete]").forEach((button) => {
+      button.addEventListener("click", () => deleteReport(decodeURIComponent(button.dataset.delete)));
+    });
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="6">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+async function approveReport(target) {
+  if (!confirm(`Approve the report for ${target}?`)) return;
+
+  try {
+    await api("/api/staff/approve", {
+      method: "POST",
+      body: JSON.stringify({ target })
+    });
+    $("reportStatus").textContent = "Report approved.";
+    await loadReports();
+  } catch (error) {
+    $("reportStatus").textContent = error.message;
+  }
+}
+
+async function deleteReport(target) {
+  if (!confirm(`Permanently delete the report for ${target}?`)) return;
+
+  try {
+    await api("/api/staff/delete", {
+      method: "POST",
+      body: JSON.stringify({ target })
+    });
+    $("reportStatus").textContent = "Report deleted.";
+    await loadReports();
+  } catch (error) {
+    $("reportStatus").textContent = error.message;
+  }
+}
+
+$("refreshReportsBtn").addEventListener("click", loadReports);
+
+/* STAFF DIRECTORY */
+
+async function loadDirectory() {
+  const body = $("directoryBody");
+  body.innerHTML = `<tr><td colspan="5">Loading staff...</td></tr>`;
+
+  try {
+    const data = await api("/api/staff/directory");
+    staffMembers = Array.isArray(data.staff) ? data.staff : [];
+
+    $("statStaff").textContent = staffMembers.length;
+
+    if (!staffMembers.length) {
+      body.innerHTML = `<tr><td colspan="5">No staff members have been added.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = staffMembers.map((person) => `
       <tr>
-        <td><code>${escapeHtml(r.target)}</code></td>
-        <td>${escapeHtml((r.category || 'general').toUpperCase())}</td>
-        <td>${escapeHtml(r.reason)}</td>
-        <td>${escapeHtml(r.reporter)}</td>
-        <td>${r.status === 'verified' ? '🔴 Verified' : '🟡 Pending'}</td>
-        <td>
-          ${
-            r.status !== 'verified'
-              ? `<button class="btn btn-success" onclick="approveReport('${escapeJs(r.target)}')">Approve</button>`
-              : ''
-          }
-          <button class="btn btn-danger" onclick="deleteReport('${escapeJs(r.target)}')">Delete</button>
-        </td>
-      </tr>`
-      )
-      .join('');
-  } catch (err) {
-    loginError.textContent = err.message;
+        <td>${escapeHTML(person.username)}</td>
+        <td><code>${escapeHTML(person.userId)}</code></td>
+        <td>${escapeHTML(person.role)}</td>
+        <td>${escapeHTML(person.description || "—")}</td>
+        <td><button class="btn btn-danger btn-sm" data-remove-staff="${encodeURIComponent(person.userId)}">Remove</button></td>
+      </tr>
+    `).join("");
+
+    body.querySelectorAll("[data-remove-staff]").forEach((button) => {
+      button.addEventListener("click", () => {
+        removeStaff(decodeURIComponent(button.dataset.removeStaff));
+      });
+    });
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
   }
 }
 
-window.approveReport = async (target) => {
-  await apiCall('/api/staff/approve', {
-    method: 'POST',
-    body: JSON.stringify({ target }),
-  });
-  loadDashboard();
-};
+$("staffForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-window.deleteReport = async (target) => {
-  if (!confirm(`Delete report for ${target}?`)) return;
-  await apiCall('/api/staff/delete', {
-    method: 'POST',
-    body: JSON.stringify({ target }),
-  });
-  loadDashboard();
-};
-
-loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  loginError.textContent = '';
-  const pw = passwordInput.value.trim();
-  sessionStorage.setItem('sav2_staff_pw', pw);
+  const record = {
+    userId: $("staffUserId").value.trim(),
+    username: $("staffUsername").value.trim(),
+    role: $("staffRole").value.trim(),
+    description: $("staffDescription").value.trim()
+  };
 
   try {
-    const res = await apiCall('/api/staff/verify', { method: 'POST' });
-    if (!res.ok) {
-      sessionStorage.removeItem('sav2_staff_pw');
-      loginError.textContent = '❌ Invalid staff password (or Worker URL not configured in docs/config.js).';
-      return;
-    }
-    loginBox.classList.add('hidden');
-    dashboardBox.classList.remove('hidden');
-    logoutBtn.classList.remove('hidden');
-    loadDashboard();
-  } catch (err) {
-    loginError.textContent = '❌ Could not reach Cloudflare Worker. Check docs/config.js.';
+    await api("/api/staff/directory", {
+      method: "POST",
+      body: JSON.stringify(record)
+    });
+
+    $("directoryStatus").textContent = "Staff member saved.";
+    $("staffForm").reset();
+    await loadDirectory();
+  } catch (error) {
+    $("directoryStatus").textContent = error.message;
   }
 });
 
-logoutBtn.addEventListener('click', () => {
-  sessionStorage.removeItem('sav2_staff_pw');
-  location.reload();
-});
+async function removeStaff(userId) {
+  if (!confirm(`Remove staff member ${userId} from the directory?`)) return;
 
-document.getElementById('refreshReportsBtn').addEventListener('click', loadDashboard);
+  try {
+    await api("/api/staff/directory/delete", {
+      method: "POST",
+      body: JSON.stringify({ userId })
+    });
 
-document.getElementById('licenseForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const keyInput = document.getElementById('newLicenseKey');
-  const statusEl = document.getElementById('licenseStatus');
-  const res = await apiCall('/api/staff/license', {
-    method: 'POST',
-    body: JSON.stringify({ licenseKey: keyInput.value, tier: 'Pro' }),
-  });
-  if (res.ok) {
-    statusEl.textContent = `✅ License key ${keyInput.value.toUpperCase()} activated!`;
-    keyInput.value = '';
-  } else {
-    statusEl.textContent = '❌ Failed to save license key.';
+    $("directoryStatus").textContent = "Staff member removed.";
+    await loadDirectory();
+  } catch (error) {
+    $("directoryStatus").textContent = error.message;
+  }
+}
+
+/* PREMIUM LICENSES */
+
+$("licenseForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const tier = $("licenseTier").value;
+  const uses = Number($("licenseUses").value);
+
+  try {
+    const result = await api("/api/staff/license", {
+      method: "POST",
+      body: JSON.stringify({
+        licenseKey: `SAV2-${tier.toUpperCase()}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`,
+        tier,
+        uses
+      })
+    });
+
+    $("licenseResult").classList.remove("hidden");
+    $("licenseResult").textContent = result.licenseKey;
+    $("licenseStatus").textContent = "License created. Copy and securely distribute this key.";
+  } catch (error) {
+    $("licenseStatus").textContent = error.message;
   }
 });
 
-function escapeHtml(str = '') {
-  return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+/* ANNOUNCEMENT BUILDER */
+
+function updatePreview() {
+  $("previewTitle").textContent =
+    $("announcementTitle").value || "Announcement Title";
+
+  $("previewMessage").textContent =
+    $("announcementMessage").value || "Your announcement will appear here.";
+
+  $("previewFooter").textContent =
+    $("announcementFooter").value || "Scam Alert V2 • Stay Safe, Stay Alert!";
 }
 
-function escapeJs(str = '') {
-  return String(str).replace(/['\\]/g, '\\$&');
-}
+["announcementTitle", "announcementMessage", "announcementFooter"]
+  .forEach((id) => $(id).addEventListener("input", updatePreview));
 
-if (getStoredPassword()) {
-  loginBox.classList.add('hidden');
-  dashboardBox.classList.remove('hidden');
-  logoutBtn.classList.remove('hidden');
-  loadDashboard();
+$("previewResetBtn").addEventListener("click", () => {
+  $("announcementForm").reset();
+  updatePreview();
+});
+
+$("announcementForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const title = $("announcementTitle").value.trim();
+  const message = $("announcementMessage").value.trim();
+  const footer = $("announcementFooter").value.trim();
+
+  if (!title || !message) {
+    $("announcementStatus").textContent = "Title and message are required.";
+    return;
+  }
+
+  const confirmed = confirm(
+    "Send this announcement to every server with a configured announcement channel?"
+  );
+
+  if (!confirmed) return;
+
+  const button = $("sendAnnouncementBtn");
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  try {
+    const result = await api("/api/staff/announcement", {
+      method: "POST",
+      body: JSON.stringify({ title, message, footer })
+    });
+
+    $("announcementStatus").textContent =
+      `Broadcast finished. Sent: ${result.sent}. Failed: ${result.failed}. Configured servers attempted: ${result.attempted}.`;
+  } catch (error) {
+    $("announcementStatus").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Broadcast to Configured Servers";
+  }
+});
+
+updatePreview();
+
+if (token()) {
+  api("/api/staff/verify", { method: "POST" })
+    .then(showDashboard)
+    .catch(() => {
+      sessionStorage.removeItem("sav2_staff_pw");
+      showLogin();
+    });
+} else {
+  showLogin();
 }
