@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify Staff | Scam Alert V2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">🛡️ Scam Alert <span>V2</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="staff.html">Staff Portal</a>
+      <a href="https://discord.gg/C6cX2a7DDK" target="_blank" rel="noopener">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">IDENTITY CHECK</span>
+      <h1>Official Staff Directory</h1>
+      <p>Search the official Scam Alert V2 staff directory before trusting someone claiming to represent the project.</p>
+    </div>
+
+    <section class="card search-panel">
+      <label for="staffSearch">Discord username or user ID</label>
+      <div class="search-row">
+        <input id="staffSearch" class="search-box no-margin" placeholder="Search staff..." autocomplete="off">
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+      </div>
+      <p class="muted small">You can search by full username, partial username, or Discord ID.</p>
+    </section>
+
+    <div class="directory-meta">
+      <span id="resultCount">Loading directory...</span>
+      <button class="btn btn-secondary btn-sm" id="refreshBtn">Refresh</button>
+    </div>
+
+    <div class="staff-grid" id="staffResults">
+      <div class="card">Loading staff directory...</div>
+    </div>
+
+    <div class="notice warning-notice">
+      <strong>Important security reminder:</strong>
+      A directory match only confirms that an account is listed. It does not prove
+      that the person contacting you is actually using that account. Compare the
+      Discord user ID, and never share passwords, tokens, or recovery codes.
+    </div>
+  </div>
+</main>
+
+<footer class="footer"><div class="container">© 2026 Scam Alert V2</div></footer>
+<script src="config.js"></script>
+<script src="staff-check.js"></script>
+</body>
+</html>
