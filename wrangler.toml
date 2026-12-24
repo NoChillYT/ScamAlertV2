@@ -1,4 +1,3 @@
-
 name = "scam-alert-v2"
 main = "src/index.js"
 compatibility_date = "2026-12-24"
