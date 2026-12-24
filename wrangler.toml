@@ -15,9 +15,8 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 
-# ...
 [observability]
-enabled = false
+enabled = true
 head_sampling_rate = 1
 redact_query_string = false
 
@@ -34,4 +33,3 @@ persist = true
 
 [observability.issues]
 enabled = true
-# ...
