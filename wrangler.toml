@@ -2,6 +2,12 @@ name = "scam-alert-v2"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
 
-[[kv_namespaces]]
-binding = "SCAM_DB"
-id = "YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
+"kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "8448f683f1de4fb08464c5ad0f812d05",
+      
+      // Optional: preview_id used when running `wrangler dev` for local dev
+      "preview_id": "<ID_OF_PREVIEW_KV_NAMESPACE_FOR_LOCAL_DEVELOPMENT>"
+    }
+  ]
