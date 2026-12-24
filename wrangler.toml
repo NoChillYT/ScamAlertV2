@@ -1,0 +1,7 @@
+name = "scam-alert-v2"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "SCAM_DB"
+id = "YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
