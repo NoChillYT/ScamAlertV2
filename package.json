@@ -1,0 +1,15 @@
+{
+  "name": "scam-alert-v2",
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "register": "node src/register.js",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "discord-interactions": "^3.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
