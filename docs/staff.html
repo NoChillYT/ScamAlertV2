@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Dashboard — Scam Alert V2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">🛡️ Scam Alert <span>V2 Staff</span></a>
+      <nav class="nav-links">
+        <a href="index.html">← Back to Main Site</a>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm hidden">Lock / Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- LOGIN GATE -->
+      <div id="loginBox" class="card login-card">
+        <h2>🔒 Staff Moderation Portal</h2>
+        <p class="subtitle-sm">Enter your Cloudflare <code>STAFF_PASSWORD</code> to manage scam reports and Pro licenses.</p>
+        <form id="staffLoginForm">
+          <input type="password" id="staffPasswordInput" class="search-box" placeholder="Enter Staff Password..." required />
+          <button type="submit" class="btn btn-primary full-btn">Unlock Dashboard</button>
+        </form>
+        <p id="loginError" class="error-text"></p>
+      </div>
+
+      <!-- AUTHENTICATED DASHBOARD -->
+      <div id="dashboardBox" class="hidden">
+        <div class="grid stats-grid">
+          <div class="card">
+            <h3>Total Reports</h3>
+            <p class="stat-num" id="statTotal">0</p>
+          </div>
+          <div class="card">
+            <h3>Verified Scams</h3>
+            <p class="stat-num" id="statVerified">0</p>
+          </div>
+          <div class="card">
+            <h3>Total Lookups</h3>
+            <p class="stat-num" id="statChecks">0</p>
+          </div>
+        </div>
+
+        <div class="card license-box">
+          <h3>💎 Generate / Activate Pro License Key</h3>
+          <form id="licenseForm" class="inline-form">
+            <input type="text" id="newLicenseKey" class="search-box no-margin" placeholder="e.g. SAV2-PRO-2026" required />
+            <button type="submit" class="btn btn-primary">Activate Key</button>
+          </form>
+          <p id="licenseStatus" class="status-text"></p>
+        </div>
+
+        <div class="table-header-bar">
+          <h3>🚨 Scam Reports Queue</h3>
+          <button id="refreshReportsBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Target</th>
+                <th>Category</th>
+                <th>Reason</th>
+                <th>Reporter</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staffReportsBody">
+              <tr><td colspan="6">Loading reports...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>
